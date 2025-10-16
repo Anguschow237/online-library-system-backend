@@ -6,3 +6,12 @@ body {
 a {
   color: #00B7FF;
 }
+
+.carousel-img {
+  width: 100%;         /* control the visible box width */
+  height: auto;        /* control the visible box height */
+  max-height: 400px;
+  object-fit: scale-down;  /* show whole image, preserve aspect ratio (may letterbox) */
+  background-color: #fff;
+  display: block;
+}
