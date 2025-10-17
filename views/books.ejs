@@ -4,9 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>
-    <%= title %>
-  </title>
+  <title><%= title %></title>
 
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="/stylesheets/style.css">
@@ -18,7 +16,7 @@
     <div class="container-fluid">
       <a class="navbar-brand" href="/">Online Library</a>
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
-        aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+              aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
         <span class="navbar-toggler-icon"></span>
       </button>
       <div class="collapse navbar-collapse" id="navbarSupportedContent">
@@ -37,65 +35,69 @@
   <!-- Full-width container to match navbar -->
   <div class="container-fluid my-4">
     <div class="d-flex justify-content-between align-items-center mb-3">
-      <h3>Books</h3>
-      <a href="/books/add" class="btn btn-primary">Add</a>
+      <h2 class="mb-0">Books</h2>
+      <a href="/book/add" class="btn btn-primary">Add</a>
     </div>
 
     <!-- Books grid -->
     <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
-      <% if ((books || []).length===0) { %>
+      <% if ((books || []).length === 0) { %>
         <div class="col">
           <div class="alert alert-secondary mb-0">No books found.</div>
         </div>
-        <% } %>
+      <% } %>
 
-          <% (books || []).forEach(function(book){ %>
-            <div class="col">
-              <div class="card">
-                <a href="/book/detail/<%= book._id %>">
-                  <img src="<%= book.coverimage %>" class="card-img-top" loading="lazy" alt="Book cover"
-                    style="height:200px; object-fit:cover;" onerror="this.onerror=null;this.src='/placeholder.jpg';">
-                </a>
-                <div class="card-body">
-                  <h5 class="card-title">
-                    <%= book.title %>
-                  </h5>
-                  <p class="card-text text-muted">
-                    <%= book.description %>
-                  </p>
-                  <div class="text-end">
-                    <a href="/books/<%= book._id %>/edit" class="btn btn-outline-primary btn-sm">Edit</a>
-                  </div>
+      <% (books || []).forEach(function(book){ %>
+        <div class="col">
+          <div class="card h-100">
+            <a href="/book/detail/<%= book._id %>">
+              <% if (book.coverSrc) { %>
+                <img src="<%= book.coverSrc %>" class="card-img-top" loading="lazy" alt="Book image"
+                     style="height:200px; width:100%; object-fit:cover;">
+              <% } else { %>
+                <div class="card-img-top d-flex align-items-center justify-content-center bg-secondary text-light"
+                     style="height:200px; width:100%;">
+                  Image
                 </div>
+              <% } %>
+            </a>
+
+            <div class="card-body">
+              <h5 class="card-title"><%= book.title %></h5>
+              <% if (book.description) { %>
+                <p class="card-text text-muted"><%= book.description %></p>
+              <% } %>
+              <div class="text-end">
+                <a href="/books/<%= book._id %>/edit" class="btn btn-outline-primary btn-sm">Edit</a>
               </div>
             </div>
-            <% }) %>
+          </div>
+        </div>
+      <% }) %>
     </div>
 
     <!-- Pagination -->
-    <% if (pagination && pagination.totalPages> 1) { %>
-      <% const currentPage=pagination.currentPage; %>
-        <% const totalPages=pagination.totalPages; %>
-          <nav aria-label="Page navigation" class="mt-4">
-            <ul class="pagination">
-              <li class="page-item <%= currentPage === 1 ? 'disabled' : '' %>">
-                <a class="page-link" href="/books?page=<%= Math.max(1, currentPage - 1) %>" tabindex="-1">Previous</a>
-              </li>
+    <% if (pagination && pagination.totalPages > 1) { %>
+      <% const currentPage = pagination.currentPage; %>
+      <% const totalPages = pagination.totalPages; %>
+      <nav aria-label="Page navigation" class="mt-4">
+        <ul class="pagination">
+          <li class="page-item <%= currentPage === 1 ? 'disabled' : '' %>">
+            <a class="page-link" href="/books?page=<%= Math.max(1, currentPage - 1) %>" tabindex="-1">Previous</a>
+          </li>
 
-              <% for (let i=1; i <=totalPages; i++) { %>
-                <li class="page-item <%= i === currentPage ? 'active' : '' %>">
-                  <a class="page-link" href="/books?page=<%= i %>">
-                    <%= i %>
-                  </a>
-                </li>
-                <% } %>
-
-                  <li class="page-item <%= currentPage === totalPages ? 'disabled' : '' %>">
-                    <a class="page-link" href="/books?page=<%= Math.min(totalPages, currentPage + 1) %>">Next</a>
-                  </li>
-            </ul>
-          </nav>
+          <% for (let i = 1; i <= totalPages; i++) { %>
+            <li class="page-item <%= i === currentPage ? 'active' : '' %>">
+              <a class="page-link" href="/books?page=<%= i %>"><%= i %></a>
+            </li>
           <% } %>
+
+          <li class="page-item <%= currentPage === totalPages ? 'disabled' : '' %>">
+            <a class="page-link" href="/books?page=<%= Math.min(totalPages, currentPage + 1) %>">Next</a>
+          </li>
+        </ul>
+      </nav>
+    <% } %>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>

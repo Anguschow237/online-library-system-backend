@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %></title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/stylesheets/style.css">
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-light bg-light">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="/">Online Library</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarSupportedContent">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+          <li class="nav-item"><a class="nav-link active" href="/books">Books</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container-fluid my-4">
+
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/books">Books</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Add</li>
+      </ol>
+    </nav>
+
+    <% if (errors && errors.length) { %>
+      <div class="alert alert-danger">
+        <ul class="mb-0">
+          <% errors.forEach(e => { %><li><%= e %></li><% }) %>
+        </ul>
+      </div>
+    <% } %>
+
+    <form action="/book/add" method="POST" novalidate>
+      <div class="row g-3 mb-3">
+        <div class="col-md-8">
+          <label for="title" class="form-label">Title</label>
+          <input id="title" name="title" type="text" class="form-control" value="<%= form.title %>" required>
+        </div>
+        <div class="col-md-4">
+          <label for="location" class="form-label">Location</label>
+          <select id="location" name="location" class="form-select">
+            <option value="">Select location</option>
+            <% (locations || []).forEach(loc => { %>
+              <option value="<%= loc %>" <%= (form.location === loc) ? 'selected' : '' %>><%= loc %></option>
+            <% }) %>
+          </select>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label for="description" class="form-label">Description</label>
+        <textarea id="description" name="description" class="form-control" rows="5"><%= form.description %></textarea>
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-md-4">
+          <label for="isbn" class="form-label">ISBN</label>
+          <input id="isbn" name="isbn" type="text" class="form-control" value="<%= form.isbn %>">
+        </div>
+        <div class="col-md-4">
+          <label for="author" class="form-label">Author</label>
+          <input id="author" name="author" type="text" class="form-control" value="<%= form.author %>">
+        </div>
+        <div class="col-md-4">
+          <label for="year" class="form-label">Year</label>
+          <input id="year" name="year" type="number" min="1000" max="2100" step="1" class="form-control" value="<%= form.year %>">
+        </div>
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-md-4">
+          <label for="coverImage" class="form-label">Cover Image URL</label>
+          <input id="coverImage" name="coverImage" type="url" class="form-control" value="<%= form.coverImage %>">
+        </div>
+        <div class="col-md-4">
+          <label for="publisher" class="form-label">Publisher</label>
+          <input id="publisher" name="publisher" type="text" class="form-control" value="<%= form.publisher %>">
+        </div>
+        <div class="col-md-4">
+          <label for="category" class="form-label">Category</label>
+          <select id="category" name="category" class="form-select">
+            <option value="">Select category</option>
+            <% (categories || []).forEach(cat => { %>
+              <option value="<%= cat %>" <%= (form.category === cat) ? 'selected' : '' %>><%= cat %></option>
+            <% }) %>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-check mb-4">
+        <input class="form-check-input" type="checkbox" id="isHighlighted" name="isHighlighted" <%= form.isHighlighted ? 'checked' : '' %>>
+        <label class="form-check-label" for="isHighlighted">Highlight</label>
+      </div>
+
+      <button type="submit" class="btn btn-primary">Save</button>
+    </form>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
