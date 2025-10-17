@@ -1,24 +1,41 @@
-var express = require('express');
-var router = express.Router();
+const express = require('express');
+const router = express.Router();
+const { connectToDB } = require('../utils/db');
 
-router.get('/', function (req, res, next) {
-    // example data — replace with DB query later
-    const books = [
-        { id: 1, title: 'Book title 1', desc: 'This is a longer card with supporting text below as a natural lead-in to additional content. This content is a little bit longer.', image: '/images/book1.jpg' },
-        { id: 2, title: 'Book title 2', desc: 'This card has supporting text below as a natural lead-in to additional content.', image: '/images/book2.jpg' },
-        { id: 3, title: 'Book title 3', desc: 'This card has supporting text below as a natural lead-in to additional content.', image: '/images/book3.jpg' },
-        { id: 4, title: 'Book title 4', desc: 'This is a longer card with supporting text below as a natural lead-in to additional content. This content is a little bit longer.', image: '/images/book4.jpg' },
-        { id: 5, title: 'Book title 5', desc: 'This card has supporting text below as a natural lead-in to additional content.', image: '/images/book5.jpg' },
-        { id: 6, title: 'Book title 6', desc: 'This card has supporting text below as a natural lead-in to additional content.', image: '/images/book6.jpg' }
-    ];
+router.get('/', async function (req, res, next) {
+  const db = await connectToDB();
+  try {
+    const perPage = 6;
+    const rawPage = parseInt(req.query.page || '1', 10);
+    const page = Number.isNaN(rawPage) ? 1 : Math.max(1, rawPage);
+
+    const total = await db.collection('books').countDocuments();
+    const totalPages = Math.max(1, Math.ceil(total / perPage));
+    const currentPage = Math.min(page, totalPages);
+    const skip = (currentPage - 1) * perPage;
+
+    const books = await db.collection('books')
+      .find()
+      .skip(skip)
+      .limit(perPage)
+      .toArray();
 
     res.render('books', {
-        title: 'Books',            // modified
-        books: books,
-        active: 'books'            // modified: mark Books active
+      title: 'Books',
+      active: 'books',
+      books,
+      pagination: {
+        total,
+        perPage,
+        totalPages,
+        currentPage
+      }
     });
+  } catch (err) {
+    next(err);
+  } finally {
+    await db.client.close();
+  }
 });
-
-
 
 module.exports = router;
