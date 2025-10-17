@@ -3,117 +3,110 @@ const express = require('express');
 const router = express.Router();
 const { connectToDB } = require('../utils/db');
 
-// Allowed lists (also used for validation and passed to the view)
-const ALLOWED_CATEGORIES = [
-  'Science','Technology','Engineering','Mathematics','Arts','Literature','History','Geography',
-  'Philosophy','Psychology','Sociology','Economics','Business','Law','Medicine','Health',
-  'Education','Politics','Religion','Environment'
-];
-
-const ALLOWED_LOCATIONS = [
-  'Shelf A1','Shelf A2','Shelf A3',
-  'Shelf B1','Shelf B2','Shelf B3',
-  'Shelf C1','Shelf C2','Shelf C3'
-];
-
-// GET /book/add — render the add form
+// GET Add Book page
 router.get('/add', async (req, res, next) => {
+  const db = await connectToDB();
   try {
+    const categories = await db.collection('books').distinct('category');
+    const locations = await db.collection('books').distinct('location');
+
     res.render('book-add', {
       title: 'Add Book',
       active: 'books',
+      categories: categories.filter(Boolean).sort(),
+      locations: locations.filter(Boolean).sort(),
+      errors: [],
       form: {
         title: '',
         description: '',
-        coverImage: '',
-        author: '',
         isbn: '',
-        publisher: '',
+        author: '',
         year: '',
+        coverImage: '', // NOTE: form uses coverImage (camelCase)
+        publisher: '',
         category: '',
         location: '',
         isHighlighted: false
-      },
-      categories: ALLOWED_CATEGORIES,
-      locations: ALLOWED_LOCATIONS,
-      errors: []
+      }
     });
   } catch (err) {
     next(err);
+  } finally {
+    await db.client.close();
   }
 });
 
-// POST /book/add — handle submission
+// POST Create Book
+// Keep the form fields the same (coverImage camelCase),
+// but store the document field as "coverimage" (lowercase i) to match your existing templates.
 router.post('/add', async (req, res, next) => {
   const db = await connectToDB();
   try {
-    const form = {
-      title: (req.body.title || '').trim(),
-      description: (req.body.description || '').trim(),
-      coverImage: (req.body.coverImage || '').trim(),
-      author: (req.body.author || '').trim(),
-      isbn: (req.body.isbn || '').trim(),
-      publisher: (req.body.publisher || '').trim(),
-      year: (req.body.year || '').trim(),
-      category: (req.body.category || '').trim(),
-      location: (req.body.location || '').trim(),
-      isHighlighted: req.body.isHighlighted === 'on' || req.body.isHighlighted === 'true'
-    };
+    const {
+      title,
+      description,
+      isbn,
+      author,
+      year,
+      coverImage, // from form (camelCase)
+      publisher,
+      category,
+      location,
+      isHighlighted
+    } = req.body;
 
     const errors = [];
-    if (!form.title) errors.push('Title is required.');
-
-    if (form.year) {
-      const y = Number(form.year);
-      if (!Number.isInteger(y) || String(y).length !== 4 || y < 1000 || y > 2100) {
-        errors.push('Year must be a 4-digit number between 1000 and 2100.');
-      }
-    }
-
-    if (form.category && !ALLOWED_CATEGORIES.includes(form.category)) {
-      errors.push('Invalid category.');
-    }
-    if (form.location && !ALLOWED_LOCATIONS.includes(form.location)) {
-      errors.push('Invalid location.');
-    }
+    if (!title || !title.trim()) errors.push('Title is required.');
+    if (year && isNaN(Number(year))) errors.push('Year must be a number.');
 
     if (errors.length) {
-      return res.status(400).render('book-add', {
+      // Re-render form with errors and previous input
+      const categories = await db.collection('books').distinct('category');
+      const locations = await db.collection('books').distinct('location');
+      return res.render('book-add', {
         title: 'Add Book',
         active: 'books',
-        form,
-        categories: ALLOWED_CATEGORIES,
-        locations: ALLOWED_LOCATIONS,
-        errors
+        categories: categories.filter(Boolean).sort(),
+        locations: locations.filter(Boolean).sort(),
+        errors,
+        form: {
+          title: title || '',
+          description: description || '',
+          isbn: isbn || '',
+          author: author || '',
+          year: year || '',
+          coverImage: coverImage || '', // keep what user typed
+          publisher: publisher || '',
+          category: category || '',
+          location: location || '',
+          isHighlighted: !!isHighlighted
+        }
       });
     }
 
     const now = new Date();
-
     const doc = {
-      title: form.title,
-      description: form.description || null,
-      coverImage: form.coverImage || null,
-      author: form.author || null,
-      isbn: form.isbn || null,
-      publisher: form.publisher || null,
-      year: form.year ? parseInt(form.year, 10) : null,
-      category: form.category || null,
-      location: form.location || null,
-      isHighlighted: !!form.isHighlighted,
+      title: (title || '').trim(),
+      description: (description || '').trim(),
+      // Store as "coverimage" (lowercase i) to match books.ejs and book-detail.ejs
+      coverimage: (coverImage || '').trim(),
+      author: (author || '').trim(),
+      isbn: (isbn || '').trim(),
+      publisher: (publisher || '').trim(),
+      year: year !== undefined && year !== null && year !== '' ? Number(year) : null,
+      category: (category || '').trim(),
+      location: (location || '').trim(),
+      isHighlighted: !!isHighlighted,
       createdAt: now,
       updatedAt: now
     };
 
-    const result = await db.collection('books').insertOne(doc);
-    return res.redirect(`/book/detail/${result.insertedId}`);
+    await db.collection('books').insertOne(doc);
+    res.redirect('/books');
   } catch (err) {
     next(err);
   } finally {
-    // If your DB helper uses a pool, do not close here.
-    if (db && db.client && typeof db.client.close === 'function') {
-      // await db.client.close(); // leave commented if using pooled connections
-    }
+    await db.client.close();
   }
 });
 
