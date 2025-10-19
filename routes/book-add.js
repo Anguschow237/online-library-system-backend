@@ -1,4 +1,3 @@
-// routes/book-add.js
 const express = require('express');
 const router = express.Router();
 const { connectToDB } = require('../utils/db');
@@ -22,7 +21,7 @@ router.get('/add', async (req, res, next) => {
         isbn: '',
         author: '',
         year: '',
-        coverImage: '', // NOTE: form uses coverImage (camelCase)
+        coverImage: '', 
         publisher: '',
         category: '',
         location: '',
@@ -37,8 +36,6 @@ router.get('/add', async (req, res, next) => {
 });
 
 // POST Create Book
-// Keep the form fields the same (coverImage camelCase),
-// but store the document field as "coverimage" (lowercase i) to match your existing templates.
 router.post('/add', async (req, res, next) => {
   const db = await connectToDB();
   try {
@@ -48,7 +45,7 @@ router.post('/add', async (req, res, next) => {
       isbn,
       author,
       year,
-      coverImage, // from form (camelCase)
+      coverImage, 
       publisher,
       category,
       location,
@@ -75,7 +72,7 @@ router.post('/add', async (req, res, next) => {
           isbn: isbn || '',
           author: author || '',
           year: year || '',
-          coverImage: coverImage || '', // keep what user typed
+          coverImage: coverImage || '', 
           publisher: publisher || '',
           category: category || '',
           location: location || '',
@@ -88,7 +85,6 @@ router.post('/add', async (req, res, next) => {
     const doc = {
       title: (title || '').trim(),
       description: (description || '').trim(),
-      // Store as "coverimage" (lowercase i) to match books.ejs and book-detail.ejs
       coverimage: (coverImage || '').trim(),
       author: (author || '').trim(),
       isbn: (isbn || '').trim(),

@@ -9,6 +9,7 @@ var usersRouter = require('./routes/users');
 var booksRouter = require('./routes/books');   
 var bookDetailRouter = require('./routes/book-detail');   
 var bookAddRouter = require('./routes/book-add');
+var bookEditRouter = require('./routes/book-edit');
 
 
 var app = express();
@@ -29,6 +30,7 @@ app.use('/users', usersRouter);
 app.use('/books', booksRouter);              
 app.use('/book', bookDetailRouter); 
 app.use('/book', bookAddRouter);
+app.use('/book', bookEditRouter);
 
 // catch 404 and forward to error handler
 app.use(function(req, res, next) {

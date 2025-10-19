@@ -15,8 +15,6 @@ router.get('/detail/:id', async (req, res, next) => {
     const book = await db.collection('books').findOne({ _id });
     if (!book) return res.status(404).send('Book not found');
 
-    // Get current borrower (adjust collection/fields to match your DB)
-    // Assumes a "borrows" collection with { bookId, borrowerName, borrowerType, returnedAt? }
     const currentBorrow = await db.collection('borrows')
       .findOne({ bookId: _id, returnedAt: { $exists: false } });
 
@@ -24,7 +22,7 @@ router.get('/detail/:id', async (req, res, next) => {
       title: book.title || 'Book Detail',
       active: 'books',
       book,
-      currentBorrow // null if available
+      currentBorrow 
     });
   } catch (err) {
     next(err);

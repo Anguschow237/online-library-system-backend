@@ -34,7 +34,7 @@
     </div>
   </nav>
 
-  <!-- Full-width container to match navbar -->
+  <!-- Full width container to match navbar -->
   <div class="container-fluid my-4">
     <div class="d-flex justify-content-between align-items-center mb-3">
       <h2 class="mb-0">Books</h2>
@@ -65,7 +65,7 @@
                     <%= book.description %>
                   </p>
                   <div class="text-end">
-                    <a href="/books/<%= book._id %>/edit" class="btn btn-outline-primary btn-sm">Edit</a>
+                    <a href="/book/edit/<%= (book._id || book.id) %>" class="btn btn-outline-primary btn-sm">Edit</a>
                   </div>
                 </div>
               </div>
