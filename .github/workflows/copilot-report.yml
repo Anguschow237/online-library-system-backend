@@ -62,7 +62,8 @@ jobs:
           npm install
           npm init playwright@latest
           npx playwright install --with-deps
-          npm init @eslint/config@latest -- --config eslint-config-xo
+          npm install --save-dev eslint@latest @eslint/js@latest eslint-config-xo
+          npm init -y @eslint/config@latest -- --config eslint-config-xo
           npm install selenium-webdriver --save-dev
           npm install mongodb --save
           npm install puppeteer --save-dev
