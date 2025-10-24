@@ -63,7 +63,12 @@ jobs:
           npm init playwright@latest
           npx playwright install --with-deps
           npm install --save-dev eslint@latest @eslint/js@latest eslint-config-xo
-          npm init -y @eslint/config@latest -- --config eslint-config-xo
+          echo "import config from 'eslint-config-xo';
+          import {defineConfig} from 'eslint/config';
+
+          export default defineConfig([
+                  config,
+          ]);" > eslint.config.mjs
           npm install selenium-webdriver --save-dev
           npm install mongodb --save
           npm install puppeteer --save-dev
