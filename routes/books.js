@@ -2,6 +2,34 @@ const express = require('express');
 const router = express.Router();
 const { connectToDB } = require('../utils/db');
 
+// method copied and modified from index.js
+// GET /api/home - homepage data
+router.get('/', async (req, res, next) => {
+  const db = await connectToDB();
+  try {
+    let books = await db.collection("books").find().toArray();
+
+    let newBooks = books.slice(0, 6);
+    let trendingBooks = books.slice(6, 12);
+    let hotBooks = books.slice(12, 18);
+
+    let carouselImages = newBooks.map(book => book.coverimage);
+
+    res.json({
+      title: 'Online Library',
+      carouselImages,
+      newBooks,
+      trendingBooks,
+      hotBooks
+    });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  } finally {
+    await db.client.close();
+  }
+});
+
+
 // Original method in the books.js 
 router.get('/', async function (req, res, next) {
   const db = await connectToDB();

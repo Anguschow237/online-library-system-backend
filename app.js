@@ -4,7 +4,7 @@ var path = require('path');
 var cookieParser = require('cookie-parser');
 var logger = require('morgan');
 
-// var indexRouter = require('./routes/index');
+var indexRouter = require('./routes/index');
 // var usersRouter = require('./routes/users');
 var booksRouter = require('./routes/books');   
 // var bookDetailRouter = require('./routes/book-detail');   
@@ -13,7 +13,7 @@ var booksRouter = require('./routes/books');
 
 
 var app = express();
-app.use(express.static('/api/books', booksRouter)); // Mount API routes
+app.use('/api/books', booksRouter); // Mount API routes
 
 // view engine setup
 // app.set('views', path.join(__dirname, 'views'));
@@ -26,11 +26,11 @@ app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.use('/', indexRouter);
-app.use('/users', usersRouter);
+// app.use('/users', usersRouter);
 app.use('/books', booksRouter);              
-app.use('/book', bookDetailRouter); 
-app.use('/book', bookAddRouter);
-app.use('/book', bookEditRouter);
+// app.use('/book', bookDetailRouter); 
+// app.use('/book', bookAddRouter);
+// app.use('/book', bookEditRouter);
 
 // catch 404 and forward to error handler
 app.use(function(req, res, next) {
