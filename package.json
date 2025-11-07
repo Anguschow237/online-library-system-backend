@@ -13,5 +13,8 @@
     "http-errors": "~1.6.3",
     "mongodb": "^6.20.0",
     "morgan": "^1.10.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.0"
   }
 }

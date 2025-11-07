@@ -83,32 +83,42 @@ router.post('/', async (req, res, next) => {
 
     const errors = [];
     if (!title || !title.trim()) errors.push('Title is required.');
-    if (year && isNaN(Number(year))) errors.push('Year must be a number.');
+    if (!description || !description.trim()) errors.push('Description is required.');
+    if (!coverimage || !coverimage.trim()) errors.push('Cover image is required.');
+    if (!author || !author.trim()) errors.push('Author is required.');
+    if (!isbn || !isbn.trim()) errors.push('ISBN is required.');
+    if (!publisher || !publisher.trim()) errors.push('Publisher is required.');
+    if (year === undefined || year === null || year === '') {
+      errors.push('Year is required.');
+    } else if (isNaN(Number(year))) {
+      errors.push('Year must be a number.');
+    }
+    if (!category || !category.trim()) errors.push('Category is required.');
+    if (!location || !location.trim()) errors.push('Location is required.');
 
     if (errors.length) {
-      // ✅ MODIFIED: return JSON errors instead of res.render
       return res.status(400).json({ errors });
     }
 
     const now = new Date();
     const doc = {
-      title: (title || '').trim(),
-      description: (description || '').trim(),
-      coverimage: (coverimage || '').trim(), // ✅ fixed key name
-      author: (author || '').trim(),
-      isbn: (isbn || '').trim(),
-      publisher: (publisher || '').trim(),
-      year: year !== undefined && year !== null && year !== '' ? Number(year) : null,
-      category: (category || '').trim(),
-      location: (location || '').trim(),
+      title: title.trim(),
+      description: description.trim(),
+      coverimage: coverimage.trim(),
+      author: author.trim(),
+      isbn: isbn.trim(),
+      publisher: publisher.trim(),
+      year: Number(year),
+      category: category.trim(),
+      location: location.trim(),
       isHighlighted: !!isHighlighted,
+      viewCount: 0, // ✅ default
       createdAt: now,
       updatedAt: now
     };
 
     const result = await db.collection('books').insertOne(doc);
 
-    // ✅ MODIFIED: return JSON with the new book instead of redirect
     res.status(201).json({
       message: 'Book created successfully',
       book: { _id: result.insertedId, ...doc }
@@ -126,27 +136,48 @@ router.post('/', async (req, res, next) => {
 router.put('/:id', async (req, res, next) => {
   const db = await connectToDB();
   try {
-    const { title, description, isbn, author, year, coverimage, publisher, category, location, isHighlighted } = req.body;
+    const {
+      title,
+      description,
+      isbn,
+      author,
+      year,
+      coverimage,
+      publisher,
+      category,
+      location,
+      isHighlighted
+    } = req.body;
 
     const errors = [];
     if (!title || !title.trim()) errors.push('Title is required.');
-    if (year && isNaN(Number(year))) errors.push('Year must be a number.');
+    if (!description || !description.trim()) errors.push('Description is required.');
+    if (!coverimage || !coverimage.trim()) errors.push('Cover image is required.');
+    if (!author || !author.trim()) errors.push('Author is required.');
+    if (!isbn || !isbn.trim()) errors.push('ISBN is required.');
+    if (!publisher || !publisher.trim()) errors.push('Publisher is required.');
+    if (year === undefined || year === null || year === '') {
+      errors.push('Year is required.');
+    } else if (isNaN(Number(year))) {
+      errors.push('Year must be a number.');
+    }
+    if (!category || !category.trim()) errors.push('Category is required.');
+    if (!location || !location.trim()) errors.push('Location is required.');
 
     if (errors.length) {
-      // ✅ return JSON errors instead of rendering
       return res.status(400).json({ errors });
     }
 
     const update = {
-      title: (title || '').trim(),
-      description: (description || '').trim(),
-      coverimage: (coverimage || '').trim(), // ✅ lowercase field name
-      author: (author || '').trim(),
-      isbn: (isbn || '').trim(),
-      publisher: (publisher || '').trim(),
-      year: year !== '' ? Number(year) : null,
-      category: (category || '').trim(),
-      location: (location || '').trim(),
+      title: title.trim(),
+      description: description.trim(),
+      coverimage: coverimage.trim(), // ✅ lowercase field name
+      author: author.trim(),
+      isbn: isbn.trim(),
+      publisher: publisher.trim(),
+      year: Number(year),
+      category: category.trim(),
+      location: location.trim(),
       isHighlighted: !!isHighlighted,
       updatedAt: new Date()
     };
@@ -160,7 +191,11 @@ router.put('/:id', async (req, res, next) => {
       return res.status(404).json({ error: 'Book not found' });
     }
 
-    res.json({ message: 'Book updated successfully', bookId: req.params.id });
+    res.json({
+      message: 'Book updated successfully',
+      bookId: req.params.id,
+      updatedFields: update
+    });
   } catch (e) {
     next(e);
   } finally {
