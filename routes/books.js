@@ -215,4 +215,65 @@ router.delete('/:id', async (req, res, next) => {
     await db.client.close();
   }
 });
+
+  // ==============================================
+  // GET /api/books - list/search with filters + pagination
+router.get('/', async (req, res, next) => {
+  const db = await connectToDB();
+  try {
+    const {
+      keyword,
+      category,
+      location,
+      sortBy = 'createdAt',
+      sortOrder = 'desc',
+      page = 1,
+      limit = 6
+    } = req.query;
+
+    // Build query object
+    const query = {};
+    if (keyword && keyword.trim()) {
+      const rx = new RegExp(keyword.trim(), 'i');
+      query.$or = [
+        { title: rx },
+        { author: rx },
+        { isbn: rx },
+        { description: rx }
+      ];
+    }
+    if (category) query.category = category;
+    if (location) query.location = location;
+
+    // Sorting
+    const allowedSortFields = ['title', 'author', 'year', 'createdAt'];
+    const sortField = allowedSortFields.includes(sortBy) ? sortBy : 'createdAt';
+    const sortDirection = sortOrder === 'asc' ? 1 : -1;
+    const sort = { [sortField]: sortDirection };
+
+    // Pagination
+    const perPage = Math.max(1, parseInt(limit, 10));
+    const pageNum = Math.max(1, parseInt(page, 10));
+    const total = await db.collection('books').countDocuments(query);
+    const totalPages = Math.ceil(total / perPage);
+
+    const books = await db.collection('books')
+      .find(query)
+      .sort(sort)
+      .skip((pageNum - 1) * perPage)
+      .limit(perPage)
+      .toArray();
+
+    res.json({
+      books,
+      pagination: { total, page: pageNum, totalPages, limit: perPage }
+    });
+  } catch (err) {
+    console.error('Error in GET /api/books:', err);
+    res.status(500).json({ error: 'Internal server error' });
+  } finally {
+    await db.client?.close();
+  }
+});
+
 module.exports = router;
