@@ -30,36 +30,6 @@ router.get('/home', async (req, res, next) => {
   }
 });
 
-// GET /api/books - paginated list
-router.get('/', async (req, res, next) => {
-  const db = await connectToDB();
-  try {
-    const perPage = 6;
-    const rawPage = parseInt(req.query.page || '1', 10);
-    const page = Number.isNaN(rawPage) ? 1 : Math.max(1, rawPage);
-
-    const total = await db.collection('books').countDocuments();
-    const totalPages = Math.max(1, Math.ceil(total / perPage));
-    const currentPage = Math.min(page, totalPages);
-    const skip = (currentPage - 1) * perPage;
-
-    const books = await db.collection('books')
-      .find()
-      .skip(skip)
-      .limit(perPage)
-      .toArray();
-
-    res.json({
-      books,
-      pagination: { total, perPage, totalPages, currentPage }
-    });
-  } catch (err) {
-    next(err);
-  } finally {
-    await db.client.close();
-  }
-});
-
 // ==============================================
 // method copied and modified from book-detail.js
 router.get('/:id', async (req, res, next) => {
@@ -216,8 +186,8 @@ router.delete('/:id', async (req, res, next) => {
   }
 });
 
-  // ==============================================
-  // GET /api/books - list/search with filters + pagination
+// ==============================================
+// GET /api/books - list/search with filters + pagination
 router.get('/', async (req, res, next) => {
   const db = await connectToDB();
   try {
@@ -231,8 +201,8 @@ router.get('/', async (req, res, next) => {
       limit = 6
     } = req.query;
 
-    // Build query object
     const query = {};
+
     if (keyword && keyword.trim()) {
       const rx = new RegExp(keyword.trim(), 'i');
       query.$or = [
@@ -242,37 +212,32 @@ router.get('/', async (req, res, next) => {
         { description: rx }
       ];
     }
-    if (category) query.category = category;
-    if (location) query.location = location;
 
-    // Sorting
-    const allowedSortFields = ['title', 'author', 'year', 'createdAt'];
-    const sortField = allowedSortFields.includes(sortBy) ? sortBy : 'createdAt';
-    const sortDirection = sortOrder === 'asc' ? 1 : -1;
-    const sort = { [sortField]: sortDirection };
+    if (category) query.category = category;   // must match field name in DB
+    if (location) query.location = location;   // must match field name in DB
 
-    // Pagination
-    const perPage = Math.max(1, parseInt(limit, 10));
-    const pageNum = Math.max(1, parseInt(page, 10));
-    const total = await db.collection('books').countDocuments(query);
+    console.log('Incoming filters:', { keyword, category, location });
+    console.log('Mongo query:', query);
+
+    const perPage = parseInt(limit, 10);
+    const pageNum = parseInt(page, 10);
+
+    const total = await db.collection('books').countDocuments(query); // ✅ use query here
     const totalPages = Math.ceil(total / perPage);
 
     const books = await db.collection('books')
       .find(query)
-      .sort(sort)
+      .sort({ [sortBy]: sortOrder === 'asc' ? 1 : -1 })
       .skip((pageNum - 1) * perPage)
       .limit(perPage)
       .toArray();
 
-    res.json({
-      books,
-      pagination: { total, page: pageNum, totalPages, limit: perPage }
-    });
+    res.json({ books, pagination: { total, perPage, totalPages, currentPage: pageNum } });
   } catch (err) {
-    console.error('Error in GET /api/books:', err);
-    res.status(500).json({ error: 'Internal server error' });
+    console.error('Error fetching books:', err.message, err.stack);  // Added for debugging
+    next(err);
   } finally {
-    await db.client?.close();
+    await db.client.close();
   }
 });
 
