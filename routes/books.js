@@ -29,9 +29,8 @@ router.get('/', async (req, res, next) => {
   }
 });
 
-
-// Original method in the books.js 
-router.get('/', async function (req, res, next) {
+// GET /api/books - paginated list
+router.get('/list', async (req, res, next) => {
   const db = await connectToDB();
   try {
     const perPage = 6;
@@ -51,12 +50,7 @@ router.get('/', async function (req, res, next) {
 
     res.json({
       books,
-      pagination: {
-        total,
-        perPage,
-        totalPages,
-        currentPage
-      }
+      pagination: { total, perPage, totalPages, currentPage }
     });
   } catch (err) {
     next(err);
@@ -77,14 +71,13 @@ router.get('/detail/:id', async (req, res, next) => {
   try {
     const _id = new ObjectId(id);
 
-    // Get the book
     const book = await db.collection('books').findOne({ _id });
     if (!book) return res.status(404).json({ error: 'Book not found' });
 
     const currentBorrow = await db.collection('borrows')
       .findOne({ bookId: _id, returnedAt: { $exists: false } });
 
-    res.json('book-detail', {
+    res.json({
       title: book.title || 'Book Detail',
       active: 'books',
       book,
@@ -101,7 +94,7 @@ router.get('/detail/:id', async (req, res, next) => {
 // the method is copied and modified from book-add.js
 // the ADD method is not needed since we are not rendering EJS forms
 // POST /api/books - create a new book
-router.post('/', async (req, res, next) => {
+router.post('/add', async (req, res, next) => {
   const db = await connectToDB();
   try {
     const {
@@ -159,7 +152,7 @@ router.post('/', async (req, res, next) => {
 // ==============================================
 // two methods copied and modified from book-edit.js
 // PUT /api/books/:id - update a book
-router.put('/:id', async (req, res, next) => {
+router.put('/edit/:id', async (req, res, next) => {
   const db = await connectToDB();
   try {
     const { title, description, isbn, author, year, coverImage, publisher, category, location, isHighlighted } = req.body;
@@ -205,7 +198,7 @@ router.put('/:id', async (req, res, next) => {
 });
 
 // DELETE /api/books/:id - delete a book
-router.delete('/:id', async (req, res, next) => {
+router.delete('/edit/:id', async (req, res, next) => {
   const db = await connectToDB();
   try {
     const result = await db.collection('books').deleteOne({ _id: new ObjectId(req.params.id) });
@@ -220,5 +213,5 @@ router.delete('/:id', async (req, res, next) => {
   } finally {
     await db.client.close();
   }
-});  
+});
 module.exports = router;
