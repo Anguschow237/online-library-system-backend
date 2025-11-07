@@ -1,10 +1,11 @@
 const express = require('express');
 const router = express.Router();
 const { connectToDB } = require('../utils/db');
+const { ObjectId } = require('mongodb');
 
 // method copied and modified from index.js
 // GET /api/home - homepage data
-router.get('/', async (req, res, next) => {
+router.get('/home', async (req, res, next) => {
   const db = await connectToDB();
   try {
     let books = await db.collection("books").find().toArray();
@@ -30,7 +31,7 @@ router.get('/', async (req, res, next) => {
 });
 
 // GET /api/books - paginated list
-router.get('/list', async (req, res, next) => {
+router.get('/', async (req, res, next) => {
   const db = await connectToDB();
   try {
     const perPage = 6;
@@ -61,7 +62,7 @@ router.get('/list', async (req, res, next) => {
 
 // ==============================================
 // method copied and modified from book-detail.js
-router.get('/detail/:id', async (req, res, next) => {
+router.get('/:id', async (req, res, next) => {
   const id = req.params.id;
   if (!ObjectId.isValid(id)) {
     return res.status(400).json({ error: 'Invalid book id' });
@@ -94,7 +95,7 @@ router.get('/detail/:id', async (req, res, next) => {
 // the method is copied and modified from book-add.js
 // the ADD method is not needed since we are not rendering EJS forms
 // POST /api/books - create a new book
-router.post('/add', async (req, res, next) => {
+router.post('/', async (req, res, next) => {
   const db = await connectToDB();
   try {
     const {
@@ -152,10 +153,10 @@ router.post('/add', async (req, res, next) => {
 // ==============================================
 // two methods copied and modified from book-edit.js
 // PUT /api/books/:id - update a book
-router.put('/edit/:id', async (req, res, next) => {
+router.put('/:id', async (req, res, next) => {
   const db = await connectToDB();
   try {
-    const { title, description, isbn, author, year, coverImage, publisher, category, location, isHighlighted } = req.body;
+    const { title, description, isbn, author, year, coverimage, publisher, category, location, isHighlighted } = req.body;
 
     const errors = [];
     if (!title || !title.trim()) errors.push('Title is required.');
@@ -169,7 +170,7 @@ router.put('/edit/:id', async (req, res, next) => {
     const update = {
       title: (title || '').trim(),
       description: (description || '').trim(),
-      coverimage: (coverImage || '').trim(), // ✅ lowercase field name
+      coverimage: (coverimage || '').trim(), // ✅ lowercase field name
       author: (author || '').trim(),
       isbn: (isbn || '').trim(),
       publisher: (publisher || '').trim(),
@@ -198,7 +199,7 @@ router.put('/edit/:id', async (req, res, next) => {
 });
 
 // DELETE /api/books/:id - delete a book
-router.delete('/edit/:id', async (req, res, next) => {
+router.delete('/:id', async (req, res, next) => {
   const db = await connectToDB();
   try {
     const result = await db.collection('books').deleteOne({ _id: new ObjectId(req.params.id) });
