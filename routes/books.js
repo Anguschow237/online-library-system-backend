@@ -5,23 +5,34 @@ const { ObjectId } = require('mongodb');
 
 // method copied and modified from index.js
 // GET /api/home - homepage data
+// GET /api/books/home
 router.get('/home', async (req, res, next) => {
   const db = await connectToDB();
   try {
-    let books = await db.collection("books").find().toArray();
+    // Highlighted books for carousel
+    const highlightedBooks = await db.collection("books")
+      .find({ isHighlighted: true })
+      .sort({ updatedAt: -1 })
+      .toArray();
+    const carouselImages = highlightedBooks.map(book => book.coverimage);
 
-    let newBooks = books.slice(0, 6);
-    let trendingBooks = books.slice(6, 12);
-    let hotBooks = books.slice(12, 18);
+    // Newest 6 books
+    const newBooks = await db.collection("books")
+      .find({})
+      .sort({ createdAt: -1 })
+      .limit(6)
+      .toArray();
 
-    let carouselImages = newBooks.map(book => book.coverimage);
+    // Random 6 books (for "Trending" and "Hot")
+    const randomBooks = await db.collection("books")
+      .aggregate([{ $sample: { size: 6 } }])
+      .toArray();
 
     res.json({
-      title: 'Online Library',
       carouselImages,
       newBooks,
-      trendingBooks,
-      hotBooks
+      trendingBooks: randomBooks,
+      hotBooks: randomBooks
     });
   } catch (err) {
     res.status(500).json({ message: err.message });
