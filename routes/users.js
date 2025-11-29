@@ -21,7 +21,8 @@ router.get('/', authenticate, authorizeRole('admin'), async (req, res, next) => 
     const query = {};
     if (role) query.role = role;
     if (keyword && keyword.trim()) {
-      const rx = new RegExp(keyword.trim(), 'i');
+      const escaped = keyword.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const rx = new RegExp(escaped, 'i');
       query.$or = [
         { email: rx },
         { firstName: rx },
@@ -135,6 +136,7 @@ router.post('/', authenticate, authorizeRole('admin'), async (req, res, next) =>
     if (!firstName || !firstName.trim()) errors.push('First name is required')
     if (!lastName || !lastName.trim()) errors.push('Last name is required')
     if (!password || !password.trim()) errors.push('Password is required')
+    else if (password.length < 6) errors.push('Password must be at least 6 characters')
     if (!role || !['user', 'admin'].includes(role)) errors.push('Role must be user or admin')
 
     if (errors.length) {

@@ -5,7 +5,6 @@ var cookieParser = require('cookie-parser');
 var logger = require('morgan');
 var dotenv = require('dotenv');
 dotenv.config();
-var mongoose = require('mongoose');
 
 // var indexRouter = require('./routes/index');
 // var usersRouter = require('./routes/users');
@@ -26,11 +25,6 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
-
-// ✅ MongoDB connection using Mongoose
-mongoose.connect(process.env.MONGO_URI)
-  .then(() => console.log('✅ MongoDB connected via Mongoose'))
-  .catch(err => console.error('❌ MongoDB connection error:', err));
 
 // app.use('/', indexRouter);
 // app.use('/users', usersRouter);

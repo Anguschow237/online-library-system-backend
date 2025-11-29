@@ -2,7 +2,6 @@ const express = require('express');
 const router = express.Router();
 const { connectToDB, ObjectId } = require('../utils/db');
 const { authenticateToken, authorizeRole } = require('../middleware/auth');
-const Borrow = require('../models/Borrow')   // adjust path to your Borrow model
 
 // method copied and modified from index.js
 // GET /api/home - homepage data
@@ -60,7 +59,8 @@ router.get('/', async (req, res, next) => {
     const query = {};
 
     if (keyword && keyword.trim()) {
-      const rx = new RegExp(keyword.trim(), 'i');
+      const escaped = keyword.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const rx = new RegExp(escaped, 'i');
       query.$or = [
         { title: rx },
         { author: rx },
